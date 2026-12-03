@@ -24,6 +24,14 @@ class PBKDF: XCTestCase {
     XCTAssertEqual(value.toHexString(), "dc19847e05c64d2faf10ebfb4a3d2a20")
   }
 
+  func testPBKDF1SingleIteration() {
+    // RFC 2898: with c = 1 the derived key is the (truncated) hash of P || S
+    let password: Array<UInt8> = [0x70, 0x61, 0x73, 0x73, 0x77, 0x6f, 0x72, 0x64]
+    let salt: Array<UInt8> = [0x78, 0x57, 0x8e, 0x5a, 0x5d, 0x63, 0xcb, 0x06]
+    let value = try! PKCS5.PBKDF1(password: password, salt: salt, variant: .sha1, iterations: 1, keyLength: 16).calculate()
+    XCTAssertEqual(value, Array(Digest.sha1(password + salt)[0..<16]))
+  }
+
   func testPBKDF2() {
     // P = "password", S = "salt", c = 1, dkLen = 20
     XCTAssertEqual([0x0c, 0x60, 0xc8, 0x0f, 0x96, 0x1f, 0x0e, 0x71, 0xf3, 0xa9, 0xb5, 0x24, 0xaf, 0x60, 0x12, 0x06, 0x2f, 0xe0, 0x37, 0xa6],
@@ -65,6 +73,7 @@ class PBKDF: XCTestCase {
   static func allTests() -> [(String, (PBKDF) -> () -> Void)] {
     let tests = [
       ("testPBKDF1", testPBKDF1),
+      ("testPBKDF1SingleIteration", testPBKDF1SingleIteration),
       ("testPBKDF2", testPBKDF2),
       ("testPBKDF2Length", testPBKDF2Length)
     ]

@@ -88,7 +88,7 @@ public extension PKCS5 {
     @inlinable
     public func calculate() -> Array<UInt8> {
       var t = self.t1
-      for _ in 2...self.iterations {
+      for _ in 1..<self.iterations {
         t = self.variant.calculateHash(t)
       }
       return Array(t[0..<self.keyLength])
